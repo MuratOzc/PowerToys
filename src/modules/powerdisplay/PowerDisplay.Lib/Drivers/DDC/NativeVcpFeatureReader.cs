@@ -16,7 +16,7 @@ namespace PowerDisplay.Common.Drivers.DDC
     internal sealed class NativeVcpFeatureReader : IVcpFeatureReader
     {
         public VcpReadAttempt Read(IntPtr handle, byte code) =>
-            GetVCPFeatureAndVCPFeatureReply(handle, code, IntPtr.Zero, out uint current, out uint maximum)
+            DdcTransport.GetVcpFeature(handle, code, out uint current, out uint maximum)
                 ? VcpReadAttempt.Success(current, maximum)
                 : VcpReadAttempt.Failure(Marshal.GetLastWin32Error());
     }

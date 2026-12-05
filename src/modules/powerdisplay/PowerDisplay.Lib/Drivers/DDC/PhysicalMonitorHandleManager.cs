@@ -66,7 +66,7 @@ namespace PowerDisplay.Common.Drivers.DDC
             {
                 try
                 {
-                    DestroyPhysicalMonitor(handle);
+                    DdcTransport.DestroyPhysicalMonitor(handle);
                 }
                 catch (Exception ex)
                 {
@@ -90,7 +90,7 @@ namespace PowerDisplay.Common.Drivers.DDC
                 {
                     try
                     {
-                        DestroyPhysicalMonitor(handle);
+                        DdcTransport.DestroyPhysicalMonitor(handle);
                     }
                     catch (Exception ex)
                     {

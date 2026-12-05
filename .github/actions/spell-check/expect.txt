@@ -1301,6 +1301,7 @@ NULLCURSOR
 nullonfailure
 nullref
 numberbox
+nvapi
 nvme
 nwc
 ocr

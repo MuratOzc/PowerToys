@@ -74,6 +74,10 @@ namespace PowerDisplay.Common.Drivers
         /// </summary>
         public const uint QdcOnlyActivePaths = 0x00000002;
 
+        public const uint QdcAllPaths = 0x00000001;
+
+        public const uint DisplayConfigPathActive = 0x00000001;
+
         /// <summary>
         /// Win32 ERROR_INSUFFICIENT_BUFFER: the display topology changed between sizing the
         /// buffers and querying them.

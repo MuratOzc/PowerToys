@@ -239,6 +239,10 @@ namespace PowerDisplay.Common.Drivers.DDC
             }
 
             var monitors = results.SelectMany(r => r).ToList();
+            monitors.AddRange(await DiscoverNvApiOutputsAsync(
+                monitors,
+                DisplayConfigInventory.GetAllMonitorDisplayInfo().Count + 1,
+                cancellationToken));
             var newHandleMap = new Dictionary<string, IntPtr>(MonitorIdComparer.Instance);
             foreach (var m in monitors)
             {
@@ -402,7 +406,7 @@ namespace PowerDisplay.Common.Drivers.DDC
 
             try
             {
-                DestroyPhysicalMonitor(physical.HPhysicalMonitor);
+                DdcTransport.DestroyPhysicalMonitor(physical.HPhysicalMonitor);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
@@ -597,7 +601,7 @@ namespace PowerDisplay.Common.Drivers.DDC
         /// <returns>True if successful, false otherwise</returns>
         private static bool TryGetVcpFeature(IntPtr handle, byte vcpCode, string? monitorId, out uint currentValue, out uint maxValue)
         {
-            if (GetVCPFeatureAndVCPFeatureReply(handle, vcpCode, IntPtr.Zero, out currentValue, out maxValue))
+            if (DdcTransport.GetVcpFeature(handle, vcpCode, out currentValue, out maxValue))
             {
                 return true;
             }
@@ -911,7 +915,7 @@ namespace PowerDisplay.Common.Drivers.DDC
 
                     try
                     {
-                        if (SetVCPFeature(monitor.Handle, vcpCode, (uint)value))
+                        if (DdcTransport.SetVcpFeature(monitor.Handle, vcpCode, (uint)value))
                         {
                             RefreshKnownGoodAfterWrite(monitor, vcpCode, value);
                             return MonitorOperationResult.Success();

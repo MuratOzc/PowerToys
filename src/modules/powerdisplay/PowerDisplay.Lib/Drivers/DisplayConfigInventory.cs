@@ -162,6 +162,65 @@ namespace PowerDisplay.Common.Drivers
             return null;
         }
 
+        public static unsafe List<(string DevicePath, string FriendlyName)> GetInactiveTargets()
+        {
+            var targets = new List<(string DevicePath, string FriendlyName)>();
+            var activePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var inactivePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            try
+            {
+                if (GetDisplayConfigBufferSizes(QdcAllPaths, out uint pathCount, out uint modeCount) != 0)
+                {
+                    return targets;
+                }
+
+                var paths = new DisplayConfigPathInfo[pathCount];
+                var modes = new DisplayConfigModeInfo[modeCount];
+                fixed (DisplayConfigPathInfo* pathsPtr = paths)
+                {
+                    fixed (DisplayConfigModeInfo* modesPtr = modes)
+                    {
+                        if (QueryDisplayConfig(QdcAllPaths, ref pathCount, pathsPtr, ref modeCount, modesPtr, IntPtr.Zero) != 0)
+                        {
+                            return targets;
+                        }
+                    }
+                }
+
+                for (int i = 0; i < pathCount; i++)
+                {
+                    var path = paths[i];
+                    if (!path.TargetInfo.TargetAvailable)
+                    {
+                        continue;
+                    }
+
+                    var (friendlyName, devicePath) = GetTargetDeviceInfo(path.TargetInfo.AdapterId, path.TargetInfo.Id);
+                    if (string.IsNullOrEmpty(devicePath))
+                    {
+                        continue;
+                    }
+
+                    if ((path.Flags & DisplayConfigPathActive) != 0)
+                    {
+                        activePaths.Add(devicePath);
+                    }
+                    else if (inactivePaths.Add(devicePath))
+                    {
+                        targets.Add((devicePath, friendlyName ?? string.Empty));
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Logger.LogError($"DisplayConfigInventory: GetInactiveTargets exception: {ex.Message}");
+            }
+
+            targets.RemoveAll(t => activePaths.Contains(t.DevicePath));
+            return targets;
+        }
+
         /// <summary>
         /// Gets friendly name and device path for a monitor target.
         /// </summary>

@@ -30,6 +30,11 @@ namespace PowerDisplay.Common.Drivers.DDC
                 return null;
             }
 
+            if (DdcTransport.IsNvApiHandle(hPhysicalMonitor))
+            {
+                return DdcTransport.GetNvApiCapabilitiesString(hPhysicalMonitor);
+            }
+
             try
             {
                 if (!GetCapabilitiesStringLength(hPhysicalMonitor, out uint length) || length == 0)
